@@ -14,7 +14,7 @@ long lastSerialMillis;
 char str[64];
 
 // Server info
-uint8_t serverCPU = 0;              // CPU usage (%)
+uint16_t serverCPU = 0;              // CPU usage (thousandths)
 uint32_t serverMemTotal = 0;        // Memory (MB)
 uint32_t serverMemUsed = 0;         // Memory in use (MB)
 uint32_t serverDiskTotal = 0;       // Disk (MB)
@@ -34,7 +34,7 @@ void setup(void) {
 
   // Initialize variables
   lastFrameMicros = micros();
-  lastSerialMillis = millis() - 1000;
+  lastSerialMillis = millis() - 15000;
 }
 
 
@@ -50,7 +50,7 @@ void loop(void) {
     lastSerialMillis = millis();
 
     // Read Minecraft server status
-    serverCPU = Serial.read();                       // 1 byte: Server CPU usage (%)
+    Serial.readBytes((char*) &serverCPU, 2);         // 2 bytes: Server CPU usage (thousandths)
     Serial.readBytes((char*) &serverMemTotal, 4);    // 4 bytes: Server total memory MB
     Serial.readBytes((char*) &serverMemUsed, 4);     // 4 bytes: Server used memory MB
     Serial.readBytes((char*) &serverDiskTotal, 4);   // 4 bytes: Server total disk MB
@@ -81,11 +81,11 @@ void loop(void) {
   // Draw status
   text.drawText("Server: ", 4, 60, 2, TFT_WHITE);
   // Server data up to date
-  if (millis() - lastSerialMillis < 1000) {
+  if (millis() - lastSerialMillis < 15000) {
     text.appendText("ONLINE\n", TFT_GREEN);
 
     // CPU
-    snprintf(str, 64, "CPU: %d%%\n", serverCPU);
+    snprintf(str, 64, "CPU: %.1f%%\n", (float) serverCPU / 10);
     text.drawText(str, 4, 80, 1, TFT_WHITE);
 
     // Memory
