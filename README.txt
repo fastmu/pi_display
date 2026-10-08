@@ -4,7 +4,7 @@ This code was written for a single purpose and is not designed for public use. I
 
 The code should be compiled by the Arduino IDE with the TFT_eSPI library.
 
-Serial data format (big-endian):
+Serial data format (little-endian):
 2 byte uint	Server CPU usage (%)
 4 byte uint	Server memory total (MB)
 4 byte uint	Server memory usage (MB)
